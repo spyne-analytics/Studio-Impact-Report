@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef } from "react";
+import html2canvas from "html2canvas";
+import { jsPDF } from "jspdf";
 
 /* ═══════════════════════════════════════════════════════════════
    SPYNE STUDIO AI — WEEKLY VALUE REPORT  (V1)
@@ -275,14 +277,30 @@ export default function StudioReportV1() {
 
   const totalFulfilled = USAGE.vins.fulfilled + USAGE.spins.fulfilled + USAGE.videos.fulfilled;
 
-  function handleDownload() {
-    const content = rootRef.current ? rootRef.current.innerHTML : "";
-    const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>Spyne Studio AI — Monthly Report</title><link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/><style>*{box-sizing:border-box;margin:0;padding:0}body{background:#F5F0E8;color:#0D0D0D}@media print{*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}@page{margin:0.4in;size:A4}.no-print{display:none!important}}</style></head><body><div style="min-height:100vh;background:#F5F0E8;color:#0D0D0D;font-family:'Libre Baskerville',Georgia,serif">${content}</div><script>window.addEventListener('load',()=>setTimeout(()=>window.print(),600))<\/script></body></html>`;
-    const blob = new Blob([html], { type: "text/html" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a"); a.href = url; a.download = `Spyne_Studio_Report_${DEALER.customer.replace(/\s+/g, "_")}.html`;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  async function handleDownload() {
+    const el = rootRef.current;
+    if (!el) return;
+
+    const canvas = await html2canvas(el, {
+      scale: 2,
+      useCORS: true,
+      scrollY: -window.scrollY,
+      windowWidth: el.scrollWidth,
+    });
+
+    const imgData = canvas.toDataURL("image/jpeg", 0.95);
+    const pxToMm = 0.2646;
+    const pdfWidth = canvas.width * pxToMm / 2;
+    const pdfHeight = canvas.height * pxToMm / 2;
+
+    const pdf = new jsPDF({
+      orientation: "portrait",
+      unit: "mm",
+      format: [pdfWidth, pdfHeight],
+    });
+
+    pdf.addImage(imgData, "JPEG", 0, 0, pdfWidth, pdfHeight);
+    pdf.save(`Spyne_Studio_Report_${DEALER.customer.replace(/\s+/g, "_")}.pdf`);
   }
 
   return (
