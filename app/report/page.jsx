@@ -1,10 +1,10 @@
+"use client";
+
 import { useState, useEffect, useRef } from "react";
-import html2canvas from "html2canvas";
-import { jsPDF } from "jspdf";
 
 /* ═══════════════════════════════════════════════════════════════
    SPYNE STUDIO AI — WEEKLY VALUE REPORT  (V1)
-   
+
    01  Key Metrics             → Executive snapshot (Processing | Engagement)
    02  Processing & Delivery   → Every request fulfilled, on time
    03  Website Engagement      → Content that converts attention
@@ -272,7 +272,7 @@ function VolumeChart({ data, height = 120 }) {
 /* ═══════════════════════════════════════════
    MAIN REPORT
    ═══════════════════════════════════════════ */
-export default function StudioReportV1() {
+export default function ReportPage() {
   const rootRef = useRef(null);
 
   const totalFulfilled = USAGE.vins.fulfilled + USAGE.spins.fulfilled + USAGE.videos.fulfilled;
@@ -280,6 +280,9 @@ export default function StudioReportV1() {
   async function handleDownload() {
     const el = rootRef.current;
     if (!el) return;
+
+    const html2canvas = (await import("html2canvas")).default;
+    const { jsPDF } = await import("jspdf");
 
     const canvas = await html2canvas(el, {
       scale: 2,
@@ -308,7 +311,7 @@ export default function StudioReportV1() {
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap');
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        @media print { * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; } @page { margin: 0.35in; } .no-print { display: none !important; } }
+        @media print { * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; } @page { margin: 0; } .no-print { display: none !important; } }
       `}</style>
 
       {/* ══ HEADER ══ */}
