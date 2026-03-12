@@ -4,10 +4,18 @@ import { jsPDF } from "jspdf";
 
 /* ═══════════════════════════════════════════════════════════════
    SPYNE STUDIO AI — WEEKLY VALUE REPORT  (V1)
-   
+
    01  Key Metrics             → Executive snapshot (Processing | Engagement)
    02  Processing & Delivery   → Every request fulfilled, on time
    03  Website Engagement      → Content that converts attention
+
+   NOTE: Group-wide view for marketing directors is implemented in
+   the v0-studio-impact-report project (Next.js). This legacy V1
+   project uses hardcoded mock data and does not support dynamic
+   enterprise/rooftop aggregation. See v0 project for:
+   - /api/group-report-data — aggregated enterprise-level API
+   - Group-Wide / Rooftop toggle in config ribbon
+   - Rooftop breakdown table with drill-down navigation
    ═══════════════════════════════════════════════════════════════ */
 
 const C = {
