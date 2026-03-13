@@ -161,45 +161,70 @@ function KeyMetric({ label, value, delta, color, dark }) {
 /* ── Usage Card (for section 02) ── */
 function UsageCard({ icon, label, data, color }) {
   const active = data.requested > 0 || data.fulfilled > 0;
+  const isOptional = label === "360" || label === "Videos";
+  const showOptNow = isOptional && !active;
   return (
     <div style={{
       background: active ? C.paper : C.cream,
       border: "1px solid " + (active ? C.rule : "rgba(13,13,13,0.06)"),
       padding: "20px 20px 16px", flex: "1 1 0", minWidth: 160,
       opacity: active ? 1 : 0.55,
+      position: "relative",
     }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
         {icon}
         <span style={{ fontFamily: font, fontSize: 13, fontWeight: 700, color: active ? C.ink : C.muted }}>{label}</span>
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 12 }}>
-        {[
-          { val: data.requested, lbl: "Requested", delta: data.reqDelta, col: active ? C.ink : C.muted },
-          { val: data.fulfilled, lbl: "Fulfilled", delta: data.fulDelta, col: active ? color : C.muted },
-        ].map((m, i) => (
-          <div key={i}>
-            <div style={{ display: "flex", alignItems: "baseline", gap: 5 }}>
-              <span style={{ fontFamily: font, fontSize: 26, fontWeight: 800, color: m.col, lineHeight: 1 }}>{fmt(m.val)}</span>
-              {deltaBadge(m.delta)}
-            </div>
-            <div style={{ fontFamily: mono, fontSize: 8, letterSpacing: "0.1em", textTransform: "uppercase", color: C.muted, marginTop: 3 }}>{m.lbl}</div>
+      {showOptNow ? (
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "12px 8px 4px", minHeight: 120 }}>
+          <div style={{ width: 44, height: 44, borderRadius: 12, background: `${color}18`, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 12 }}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
           </div>
-        ))}
-      </div>
-      <div style={{ borderTop: "1px solid " + C.rule, paddingTop: 10, display: "flex", flexDirection: "column", gap: 6 }}>
-        {[
-          { lbl: "Fulfillment %", val: data.rate + "%", delta: data.rateDelta, col: active ? color : C.muted },
-          { lbl: "Avg Fulfillment Time", val: data.avgTime || "NA", delta: data.timeDelta, col: active ? C.ink : C.muted },
-        ].map((row, i) => (
-          <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span style={{ fontFamily: mono, fontSize: 8, color: C.muted, letterSpacing: "0.06em", textTransform: "uppercase" }}>{row.lbl}</span>
-            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <span style={{ fontFamily: font, fontSize: 14, fontWeight: 800, color: row.col }}>{row.val}</span>
-              {deltaBadge(row.delta)}
-            </div>
+          <div style={{ fontFamily: font, fontSize: 14, fontWeight: 700, color: C.ink, marginBottom: 6 }}>
+            Opt Now for {label === "360" ? "360° Spins" : "Video Walkarounds"}
           </div>
-        ))}
-      </div>
+          <p style={{ fontFamily: font, fontSize: 12, color: C.muted, lineHeight: 1.5, marginBottom: 12, maxWidth: 200 }}>
+            {label === "360" ? "Boost engagement with interactive 360° vehicle spins on your listings." : "Drive more interest with professional video walkarounds of your inventory."}
+          </p>
+          <button style={{ display: "inline-flex", alignItems: "center", gap: 6, background: color, color: "#fff", border: "none", borderRadius: 20, padding: "7px 18px", fontFamily: font, fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            Contact CSM
+          </button>
+        </div>
+      ) : (
+        <>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 12 }}>
+            {[
+              { val: data.requested, lbl: "Requested", delta: data.reqDelta, col: active ? C.ink : C.muted },
+              { val: data.fulfilled, lbl: "Fulfilled", delta: data.fulDelta, col: active ? color : C.muted },
+            ].map((m, i) => (
+              <div key={i}>
+                <div style={{ display: "flex", alignItems: "baseline", gap: 5 }}>
+                  <span style={{ fontFamily: font, fontSize: 26, fontWeight: 800, color: m.col, lineHeight: 1 }}>{fmt(m.val)}</span>
+                  {deltaBadge(m.delta)}
+                </div>
+                <div style={{ fontFamily: mono, fontSize: 8, letterSpacing: "0.1em", textTransform: "uppercase", color: C.muted, marginTop: 3 }}>{m.lbl}</div>
+              </div>
+            ))}
+          </div>
+          <div style={{ borderTop: "1px solid " + C.rule, paddingTop: 10, display: "flex", flexDirection: "column", gap: 6 }}>
+            {[
+              { lbl: "Fulfillment %", val: data.rate + "%", delta: data.rateDelta, col: active ? color : C.muted },
+              { lbl: "Avg Fulfillment Time", val: data.avgTime || "NA", delta: data.timeDelta, col: active ? C.ink : C.muted },
+            ].map((row, i) => (
+              <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <span style={{ fontFamily: mono, fontSize: 8, color: C.muted, letterSpacing: "0.06em", textTransform: "uppercase" }}>{row.lbl}</span>
+                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  <span style={{ fontFamily: font, fontSize: 14, fontWeight: 800, color: row.col }}>{row.val}</span>
+                  {deltaBadge(row.delta)}
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }
